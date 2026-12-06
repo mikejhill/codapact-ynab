@@ -74,3 +74,15 @@ jobs:
           rc=0; /tmp/wheel/bin/codapact-ynab doctor --offline >/dev/null || rc=$?
           [ "$rc" -eq 3 ]
           /tmp/wheel/bin/codapact-ynab accounts list --dry-run
+  passed:
+    # The one check the branch ruleset requires; it stands for every job above.
+    name: CI passed
+    if: always()
+    needs: [generated, test, package]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do [ "$r" = success ] || { echo "::error::a job ended $r"; exit 1; }; done
