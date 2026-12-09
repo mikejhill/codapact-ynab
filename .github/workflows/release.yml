@@ -28,7 +28,6 @@ jobs:
     # Holds RELEASE_APP_PRIVATE_KEY; its branch policy releases it only to runs on main.
     environment: main
     permissions:
-      actions: write
       contents: write
       pull-requests: write
       issues: write
@@ -46,24 +45,21 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
           permission-issues: write
+      # The App is required: without it, release PRs would start no required checks.
+      - name: Require the release App
+        if: steps.app-token.outputs.token == ''
+        run: |
+          echo "::error::release App not configured"
+          exit 1
       - id: release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
-          token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-      # Fallback while the App is not configured: dispatch CI on the release branch.
-      - name: Validate release pull request
-        if: steps.release.outputs.prs_created == 'true' && steps.app-token.outputs.token == ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_JSON: ${{ steps.release.outputs.pr }}
-        run: |
-          branch=$(jq -er '.headBranchName' <<< "$PR_JSON")
-          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
       # Opt-in: the release PR merges itself, as the release App, once its required
       # checks pass. A merge made with GITHUB_TOKEN would not start this workflow, so
-      # nothing would build the release; without the App this step only warns.
+      # nothing would build the release.
       - name: Arm auto-merge on the release PR
         if: vars.RELEASE_AUTO_MERGE == 'true'
         # Optional: a failure here must not fail the job that gates this run's release.
@@ -72,7 +68,6 @@ jobs:
           BOT_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_JSON: ${{ steps.release.outputs.pr }}
         run: |
-          [ -z "$BOT_TOKEN" ] && { echo "::warning::RELEASE_AUTO_MERGE needs the release App"; exit 0; }
           export GH_TOKEN=$BOT_TOKEN
           repo=$GITHUB_REPOSITORY
           # Only the PR Release Please reported in this run; never guess.
