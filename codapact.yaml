@@ -49,9 +49,9 @@ readme:
         `codapact-ynab` replaces `ynab-api-cli`, which is no longer maintained.
 e2e:
   # Live tier (YNAB_E2E_LIVE=1): runs with --read-only, so it never changes the budget.
+  # The smoke calls already cover plans list and the other argument-free reads.
   scenarios:
-    - {name: signed-in user, run: [user, get], auth: required, expect: {not_empty: [data.user.id]}}
-    - {name: plans, run: [plans, list], auth: required}   # strict validation checks the shape; an account may have no plans
+    - {name: signed-in user, run: [-o, json, user, get], auth: required, expect: {not_empty: [data.user.id]}}
     - {name: anonymous call is an auth error, run: [user, get], auth: none, expect: {exit: 3}}
 targets:
   - {name: python, output: gen/python, options: {package: codapact_ynab, distribution: codapact-ynab}}

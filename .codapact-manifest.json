@@ -1,9 +1,9 @@
 {
-  "config_sha256": "18877e90818a7b3d8d70910fa79d19275cc5841d050ab907acaed2c1c2bcdc4b",
+  "config_sha256": "df6c521db0fbbb97edbf0d350e1b42927d193542e59976e084c05a48b86b3167",
   "files": {
     "README.md": "c04cd6aaec06ef78ae1e2b1d07d86c632d125501b21ce8c47340aa293216af0e"
   },
-  "generated_at": "2026-12-12T15:15:07Z",
+  "generated_at": "2026-12-12T15:20:31Z",
   "generator": "codapact/0.22.3",
   "source": {
     "location": "openapi.yaml",

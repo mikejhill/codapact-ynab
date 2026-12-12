@@ -784,16 +784,10 @@
       },
       "name": "signed-in user",
       "run": [
+        "-o",
+        "json",
         "user",
         "get"
-      ]
-    },
-    {
-      "auth": "required",
-      "name": "plans",
-      "run": [
-        "plans",
-        "list"
       ]
     },
     {
