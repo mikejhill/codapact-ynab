@@ -1,5 +1,5 @@
 {
-  "config_sha256": "eb460b28ab7aadda5024eec9649616f754c3fe4ad62a191b2e8c8c7fc2ce9595",
+  "config_sha256": "6d1669eaf6cadb8ad675a9ca913c4022358f94fd06e40d68d924cda86c9f93a2",
   "files": {
     "README.md": "b3024e2dc80028de7697bfc8112952d1e95dc8a498231d05ac38105197c2e823",
     "pyproject.toml": "56973c96cffeb6789f5391e5465da77ef1bdbf2c526d79c7494cb4d5e149d021",
@@ -14,7 +14,7 @@
     "tests/e2e.json": "6aac0eb3928c32ec1bf3e2b0f2041b7c38b82075934f8c790488bdb8090a2087",
     "tests/test_e2e.py": "019874e6b6f1baa8874322a19910e7537beb98e76fed8ee8f8a9354ee274151f"
   },
-  "generated_at": "2026-12-12T15:08:37Z",
+  "generated_at": "2026-12-12T15:12:40Z",
   "generator": "codapact/0.22.3",
   "source": {
     "location": "openapi.yaml",
