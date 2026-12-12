@@ -17,6 +17,7 @@ cli:
         Create a personal access token in YNAB under Account Settings > Developer Settings
         (https://app.ynab.com/settings/developer). It grants full access to your budgets.
       check: get_user   # doctor's signed-in call (login: bearer row)
+      labels: {secret: Personal Access Token}   # auth login prompt
   skill:   # agent skill shipped in the package: codapact-ynab skill install --dir DIR
     api_name: YNAB
     description: >-
@@ -32,15 +33,26 @@ readme:
     - plans list
     - accounts list -o table
     - "transactions list --since-date 2026-01-01 --query 'data.transactions[].payee_name'"
+    - "--read-only months get current -o yaml"
   sections:
     - title: Notes
       body: |
         `--plan-id` defaults to `last-used`. `--dry-run` prints the HTTP request without
         sending it; commands that delete ask for confirmation (or `--yes`).
 
+        `--read-only` (or `YNAB_READ_ONLY=1`, or `"read_only": true` in the settings file)
+        refuses every command that changes the budget before anything is sent, for agents
+        and scripts that should only read. `--dry-run` still shows the request.
+
         Upgrading from 0.2.0, where the command was `ynab`: a login saved with
         `ynab auth login` and settings in `~/.config/ynab/` are picked up automatically.
         `codapact-ynab` replaces `ynab-api-cli`, which is no longer maintained.
+e2e:
+  # Live tier (YNAB_E2E_LIVE=1): runs with --read-only, so it never changes the budget.
+  # The smoke calls already cover plans list and the other argument-free reads.
+  scenarios:
+    - {name: signed-in user, run: [-o, json, user, get], auth: required, expect: {not_empty: [data.user.id]}}
+    - {name: anonymous call is an auth error, run: [user, get], auth: none, expect: {exit: 3}}
 targets:
   - {name: python, output: gen/python, options: {package: codapact_ynab, distribution: codapact-ynab}}
   - {name: python-cli, output: gen/python}
