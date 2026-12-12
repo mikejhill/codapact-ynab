@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/mikejhill/codapact-ynab/compare/v0.6.0...v0.7.0) (2026-12-12)
+
+
+### Features
+
+* regenerate with codapact 0.22.3 ([#21](https://github.com/mikejhill/codapact-ynab/issues/21)) ([d0176cc](https://github.com/mikejhill/codapact-ynab/commit/d0176ccb772120a5f234bfbf261ef9219c1d84c8))
+
 ## [0.6.0](https://github.com/mikejhill/codapact-ynab/compare/v0.5.0...v0.6.0) (2026-11-28)
 
 
