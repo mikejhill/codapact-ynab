@@ -17,7 +17,7 @@ cli:
         Create a personal access token in YNAB under Account Settings > Developer Settings
         (https://app.ynab.com/settings/developer). It grants full access to your budgets.
       check: get_user   # doctor's signed-in call (login: bearer row)
-      labels: {secret: Personal access token}   # auth login prompt
+      labels: {secret: Personal Access Token}   # auth login prompt
   skill:   # agent skill shipped in the package: codapact-ynab skill install --dir DIR
     api_name: YNAB
     description: >-
@@ -51,7 +51,7 @@ e2e:
   # Live tier (YNAB_E2E_LIVE=1): runs with --read-only, so it never changes the budget.
   scenarios:
     - {name: signed-in user, run: [user, get], auth: required, expect: {not_empty: [data.user.id]}}
-    - {name: plans, run: [plans, list], auth: required, expect: {not_empty: [data.plans]}}
+    - {name: plans, run: [plans, list], auth: required}   # strict validation checks the shape; an account may have no plans
     - {name: anonymous call is an auth error, run: [user, get], auth: none, expect: {exit: 3}}
 targets:
   - {name: python, output: gen/python, options: {package: codapact_ynab, distribution: codapact-ynab}}

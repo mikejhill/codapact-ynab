@@ -790,11 +790,6 @@
     },
     {
       "auth": "required",
-      "expect": {
-        "not_empty": [
-          "data.plans"
-        ]
-      },
       "name": "plans",
       "run": [
         "plans",

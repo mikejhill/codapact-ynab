@@ -1,20 +1,20 @@
 {
-  "config_sha256": "6d1669eaf6cadb8ad675a9ca913c4022358f94fd06e40d68d924cda86c9f93a2",
+  "config_sha256": "18877e90818a7b3d8d70910fa79d19275cc5841d050ab907acaed2c1c2bcdc4b",
   "files": {
     "README.md": "b3024e2dc80028de7697bfc8112952d1e95dc8a498231d05ac38105197c2e823",
     "pyproject.toml": "56973c96cffeb6789f5391e5465da77ef1bdbf2c526d79c7494cb4d5e149d021",
     "src/codapact_ynab/__init__.py": "eceee2dc4cdfde74cdb25bcab3e065f34d17fd6649c27da01610e0dbd291208c",
     "src/codapact_ynab/__main__.py": "c66f72e21443a96f151e35aebc1c0711090aaf3eff12540bb4e3f67c2f06bc1c",
     "src/codapact_ynab/_model.json": "5aa0b841f137c3a4ec6112de93f47266750768ffe58676db4cdf0456c7476d48",
-    "src/codapact_ynab/cli.py": "20fb09c740742921a781b4dedc51bb8707c24931d8bc766c7dcadea43fae99c9",
+    "src/codapact_ynab/cli.py": "b47e2d71d1253c9d5e4393d073bf887405ed86317a05a51f3d7bb9aa5bd3f27f",
     "src/codapact_ynab/client.py": "fb269a1e489f957c825ac0941b1e866bbe00ab86cfb9cd02ad44694571dbe71c",
     "src/codapact_ynab/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src/codapact_ynab/skill/SKILL.md": "e337b28315477630cb340c8c1454a86e13c8cf9b9987182b8c1354f1ad124ab4",
     "src/codapact_ynab/types.py": "2b61751fed2e938c35e7b54e7cd59e8bb5b9660738ee34f7a3392cefd7a94802",
-    "tests/e2e.json": "6aac0eb3928c32ec1bf3e2b0f2041b7c38b82075934f8c790488bdb8090a2087",
+    "tests/e2e.json": "901fe27d9bde26c7870c5db37fe782259d6afe3ced67a98e05d799cf48038e88",
     "tests/test_e2e.py": "019874e6b6f1baa8874322a19910e7537beb98e76fed8ee8f8a9354ee274151f"
   },
-  "generated_at": "2026-12-12T15:12:40Z",
+  "generated_at": "2026-12-12T15:15:07Z",
   "generator": "codapact/0.22.3",
   "source": {
     "location": "openapi.yaml",
