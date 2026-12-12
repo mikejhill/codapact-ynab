@@ -774,7 +774,45 @@
   "prefix": "YNAB",
   "program": "codapact-ynab",
   "response_validation": "strict",
-  "scenarios": [],
+  "scenarios": [
+    {
+      "auth": "required",
+      "expect": {
+        "not_empty": [
+          "data.user.id"
+        ]
+      },
+      "name": "signed-in user",
+      "run": [
+        "user",
+        "get"
+      ]
+    },
+    {
+      "auth": "required",
+      "expect": {
+        "not_empty": [
+          "data.plans"
+        ]
+      },
+      "name": "plans",
+      "run": [
+        "plans",
+        "list"
+      ]
+    },
+    {
+      "auth": "none",
+      "expect": {
+        "exit": 3
+      },
+      "name": "anonymous call is an auth error",
+      "run": [
+        "user",
+        "get"
+      ]
+    }
+  ],
   "schemes": [
     {
       "kind": "bearer",
@@ -941,5 +979,5 @@
       ]
     }
   ],
-  "suite_version": 1
+  "suite_version": 2
 }
