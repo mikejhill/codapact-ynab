@@ -150,6 +150,9 @@ jobs:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           enable-cache: false
+          # A recovery run rebuilds the tag and must match the bytes already published;
+          # a newer uv can build different bytes from the same source.
+          version: "0.13.15"
       # CI above tested the tag's commit, and provenance names this run's commit:
       # publish only if both are this checkout.
       - name: Require the tag to be the tested commit
@@ -208,7 +211,7 @@ jobs:
           [ "$now" = "$SHA" ] || { echo "::error::$TAG moved from $SHA to $now"; exit 1; }
           # A failed upload can leave an empty `starter` asset; the attach step replaces it.
           assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '[.assets[] | select(.state == "uploaded") | {name, digest}]')
-          code=$(curl -sS -o "$RUNNER_TEMP/pypi.json" -w '%{http_code}' "https://pypi.org/pypi/$PROJECT/${TAG#v}/json")
+          code=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/pypi.json" -w '%{http_code}' "https://pypi.org/pypi/$PROJECT/${TAG#v}/json")
           case "$code" in
             200) pypi=$(jq '[.urls[] | {name: .filename, digest: ("sha256:" + .digests.sha256)}]' "$RUNNER_TEMP/pypi.json") ;;
             404) pypi='[]' ;;
@@ -244,7 +247,7 @@ jobs:
           want=$(for f in dist/*.whl dist/*.tar.gz; do
             echo "$(basename "$f") sha256:$(sha256sum "$f" | cut -d' ' -f1)"; done | sort)
           for attempt in 1 2 3 4 5 6; do
-            have=$(curl -sS --fail "https://pypi.org/pypi/$PROJECT/${TAG#v}/json" |
+            have=$(curl -sS --fail --max-time 30 "https://pypi.org/pypi/$PROJECT/${TAG#v}/json" |
               jq -r '.urls[] | "\(.filename) sha256:\(.digests.sha256)"' | sort) || have=
             [ "$have" = "$want" ] && exit 0
             echo "Attempt $attempt: PyPI serves:"; echo "$have"
