@@ -172,6 +172,16 @@ jobs:
           assert os.environ["TAG"] == "v" + version, "Release tag does not match package version"'
       - run: uv build
       - run: uvx --from twine==6.2.0 twine check --strict dist/*.whl dist/*.tar.gz
+      # The wheel that gets published, not CI's own build, must install and run.
+      - name: Published wheel runs
+        run: |
+          uv venv "$RUNNER_TEMP/wheel"
+          uv export --locked --no-dev --no-emit-project --no-hashes -o "$RUNNER_TEMP/runtime.txt"
+          VIRTUAL_ENV="$RUNNER_TEMP/wheel" uv pip install -r "$RUNNER_TEMP/runtime.txt" dist/*.whl
+          "$RUNNER_TEMP/wheel/bin/codapact-ynab" --version
+          rc=0; "$RUNNER_TEMP/wheel/bin/codapact-ynab" doctor --offline >/dev/null || rc=$?
+          [ "$rc" -eq 3 ]
+          "$RUNNER_TEMP/wheel/bin/codapact-ynab" accounts list --dry-run
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
