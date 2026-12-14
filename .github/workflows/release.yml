@@ -1,5 +1,4 @@
 name: Release
-
 on:
   # On main: run Release Please, which tags a merged release PR as the release App.
   # On a release tag: the App's tag push (or a recovery dispatch,
@@ -9,25 +8,17 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
-    inputs:
-      testpypi:
-        description: Publish to TestPyPI instead of PyPI (dispatch on a release tag)
-        type: boolean
-        default: false
-
 permissions:
   contents: read
-
+env:
+  # Who opens and merges release PRs: app (the release App), pat, or github-token.
+  RELEASE_IDENTITY: app
 concurrency:
   # Main runs share one queue; each tag gets its own.
   group: release-${{ github.ref_name }}
   cancel-in-progress: false
-
-env:
-  RELEASE_IDENTITY: app
-
 jobs:
-  release-please:
+  version:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Holds RELEASE_APP_PRIVATE_KEY; its branch policy releases it only to runs on main.
@@ -111,11 +102,12 @@ jobs:
           # armed, so the "Release branch writer" ruleset lets only the App write it.
           head=$(gh api "repos/$repo/pulls/$number" --jq .head.sha)
           gh pr merge "$number" --repo "$repo" --auto --match-head-commit "$head" "$method"
-
   target:
-    # The App's tag push, or a dispatch on the tag: github.sha is the tag's commit.
+    # The App's tag push, or a recovery dispatch on the tag: github.sha is the tag's commit.
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       tag: ${{ steps.resolve.outputs.tag }}
       sha: ${{ steps.resolve.outputs.sha }}
@@ -139,15 +131,14 @@ jobs:
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null || {
             echo "::error::no GitHub release for $tag"; exit 1; }
           { echo "tag=$tag"; echo "sha=$GITHUB_SHA"; } >> "$GITHUB_OUTPUT"
-
   ci:
     needs: target
     uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository] -- portable local reuse
     with:
-      ref: ${{ needs.target.outputs.sha }}
+      # Exactly the commit the tag points at; the build job checks that too.
+      ref: ${{ github.sha }}
     permissions:
       contents: read
-
   build:
     needs: [target, ci]
     runs-on: ubuntu-latest
@@ -155,8 +146,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ needs.target.outputs.sha }}
+          ref: ${{ github.sha }}
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          enable-cache: false
+          # A recovery run rebuilds the tag and must match the bytes already published;
+          # a newer uv can build different bytes from the same source.
+          version: "0.13.15"
+      # CI above tested the tag's commit, and provenance names this run's commit:
+      # publish only if both are this checkout.
+      - name: Require the tag to be the tested commit
+        env:
+          TESTED: ${{ needs.target.outputs.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TESTED" || {
+            echo "::error::checkout $(git rev-parse HEAD) is not the tested commit $TESTED"; exit 1; }
+          test "$TESTED" = "$GITHUB_SHA" || {
+            echo "::error::tested commit $TESTED is not this run's commit $GITHUB_SHA"; exit 1; }
       - name: Version must match tag
         env:
           TAG: ${{ needs.target.outputs.tag }}
@@ -166,21 +172,32 @@ jobs:
           assert os.environ["TAG"] == "v" + version, "Release tag does not match package version"'
       - run: uv build
       - run: uvx --from twine==6.2.0 twine check --strict dist/*.whl dist/*.tar.gz
+      # The wheel that gets published, not CI's own build, must install and run.
+      - name: Published wheel runs
+        run: |
+          uv venv "$RUNNER_TEMP/wheel"
+          uv export --locked --no-dev --no-emit-project --no-hashes -o "$RUNNER_TEMP/runtime.txt"
+          VIRTUAL_ENV="$RUNNER_TEMP/wheel" uv pip install -r "$RUNNER_TEMP/runtime.txt" dist/*.whl
+          "$RUNNER_TEMP/wheel/bin/codapact-ynab" --version
+          rc=0; "$RUNNER_TEMP/wheel/bin/codapact-ynab" doctor --offline >/dev/null || rc=$?
+          [ "$rc" -eq 3 ]
+          "$RUNNER_TEMP/wheel/bin/codapact-ynab" accounts list --dry-run
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: python-distributions
-          path: |
-            dist/*.whl
-            dist/*.tar.gz
+          name: dist
+          path: dist/
           if-no-files-found: error
-
-  publish-pypi:
+  publish:
     needs: [target, build]
-    if: ${{ !inputs.testpypi }}
     runs-on: ubuntu-latest
+    # Every run that publishes this tag waits for the others, so the digest check
+    # below sees what an earlier run published.
+    concurrency:
+      group: publish-${{ needs.target.outputs.tag }}
+      cancel-in-progress: false
     environment:
       name: pypi
-      url: https://pypi.org/project/codapact-ynab/
+      url: https://pypi.org/p/codapact-ynab
     permissions:
       id-token: write
       attestations: write
@@ -188,35 +205,84 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: python-distributions
+          name: dist
           path: dist/
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: dist/*
-      - name: Publish through trusted publishing
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
-      - name: Attach distributions to GitHub release
+      # A rebuild can produce different bytes. Publish nothing if any file is already
+      # on PyPI or the GitHub release with other contents; identical files are skipped
+      # below, so a recovery run only fills in what is missing.
+      - name: Refuse files that differ from published ones
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.target.outputs.tag }}
-        # The target job already required the release that Release Please created.
+          SHA: ${{ needs.target.outputs.sha }}
+          PROJECT: codapact-ynab
         run: |
-          gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
-
-  publish-testpypi:
-    needs: build
-    if: ${{ inputs.testpypi }}
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/project/codapact-ynab/
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+          now=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
+          [ "$now" = "$SHA" ] || { echo "::error::$TAG moved from $SHA to $now"; exit 1; }
+          # A failed upload can leave an empty `starter` asset; the attach step replaces it.
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '[.assets[] | select(.state == "uploaded") | {name, digest}]')
+          code=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/pypi.json" -w '%{http_code}' "https://pypi.org/pypi/$PROJECT/${TAG#v}/json")
+          case "$code" in
+            200) pypi=$(jq '[.urls[] | {name: .filename, digest: ("sha256:" + .digests.sha256)}]' "$RUNNER_TEMP/pypi.json") ;;
+            404) pypi='[]' ;;
+            *) echo "::error::PyPI returned HTTP $code for $PROJECT ${TAG#v}"; exit 1 ;;
+          esac
+          # PyPI must hold no wheel or sdist for this version that this build lacks.
+          extra=$(jq -r '.[].name' <<< "$pypi" | while read -r name; do
+            [ -e "dist/$name" ] || echo "$name"; done)
+          [ -z "$extra" ] || { echo "::error::PyPI already has files this build lacks: $extra"; exit 1; }
+          published=$(jq -s add <<< "$assets $pypi")
+          for f in dist/*.whl dist/*.tar.gz; do
+            name=$(basename "$f")
+            want="sha256:$(sha256sum "$f" | cut -d' ' -f1)"
+            for have in $(jq -r --arg n "$name" '.[] | select(.name == $n) | .digest // "unknown"' <<< "$published"); do
+              [ "$have" = "$want" ] || {
+                echo "::error::$name is already published with other contents ($have); ship a new patch release"; exit 1; }
+            done
+          done
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          name: python-distributions
-          path: dist/
+          subject-path: dist/*
+      # Skips files PyPI already has, which the check above proved identical.
       - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
         with:
-          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+      # skip-existing does not compare bytes, so a file uploaded after the check above
+      # would pass silently. Attach nothing until PyPI serves exactly these files, no more.
+      - name: Require PyPI to serve these files
+        env:
+          TAG: ${{ needs.target.outputs.tag }}
+          PROJECT: codapact-ynab
+        run: |
+          want=$(for f in dist/*.whl dist/*.tar.gz; do
+            echo "$(basename "$f") sha256:$(sha256sum "$f" | cut -d' ' -f1)"; done | sort)
+          for attempt in 1 2 3 4 5 6; do
+            have=$(curl -sS --fail --max-time 30 "https://pypi.org/pypi/$PROJECT/${TAG#v}/json" |
+              jq -r '.urls[] | "\(.filename) sha256:\(.digests.sha256)"' | sort) || have=
+            [ "$have" = "$want" ] && exit 0
+            echo "Attempt $attempt: PyPI serves:"; echo "$have"
+            sleep 20
+          done
+          echo "::error::PyPI does not serve exactly these files:"; echo "$want"; exit 1
+      - name: Attach distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.target.outputs.tag }}
+        # Identical files already attached are skipped; a different digest stops the run.
+        run: |
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets')
+          for f in dist/*; do
+            name=$(basename "$f")
+            # Remove an empty placeholder left by a failed upload, then upload again.
+            for id in $(jq -r --arg n "$name" '.[] | select(.name == $n and .state != "uploaded") | .id' <<< "$assets"); do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
+            done
+            digest=$(jq -r --arg n "$name" '.[] | select(.name == $n and .state == "uploaded") | .digest // "missing"' <<< "$assets")
+            if [ -z "$digest" ]; then
+              gh release upload "$TAG" "$f" --repo "$GITHUB_REPOSITORY"
+            elif [[ "$name" == *.attestation ]]; then
+              : # signed per run, so a rerun's copy always differs; keep the first
+            elif [ "$digest" != "sha256:$(sha256sum "$f" | cut -d' ' -f1)" ]; then
+              echo "::error::$name is already attached with different contents ($digest)"; exit 1
+            fi
+          done
