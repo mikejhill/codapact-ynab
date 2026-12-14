@@ -104,6 +104,8 @@ jobs:
           gh pr merge "$number" --repo "$repo" --auto --match-head-commit "$head" "$method"
   target:
     # The App's tag push, or a recovery dispatch on the tag: github.sha is the tag's commit.
+    # The App starts this run and the one its release PR merge triggers, so an Actions
+    # policy that limits who may start release.yml must allow it (else: startup_failure).
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
