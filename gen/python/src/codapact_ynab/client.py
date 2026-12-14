@@ -242,9 +242,17 @@ class _PayeesResource:
         """
         return cast('_t.PayeeResponse', self._runtime.call('get_payee_by_id', call_args({'plan_id': plan_id, 'payee_id': payee_id})))
 
-    def update(self, *, payee_id: str, plan_id: str | Unset = UNSET, name: str | Unset = UNSET) -> _t.SavePayeeResponse:
+    def delete(self, *, payee_id: str, plan_id: str | Unset = UNSET, replacement_payee_id: str | Unset = UNSET) -> _t.SavePayeeResponse:
+        """
+        Delete a payee
+
+        Deletes a payee.  Its transactions, scheduled transactions, rename rules and locations move to the replacement payee, or, without one, are left with no payee and its rename rules and locations are deleted.  Transfer payees and the Starting Balance and balance adjustment payees cannot be deleted.
+        """
+        return cast('_t.SavePayeeResponse', self._runtime.call('delete_payee', call_args({'plan_id': plan_id, 'payee_id': payee_id, 'replacement_payee_id': replacement_payee_id})))
+
+    def update(self, *, payee_id: str, plan_id: str | Unset = UNSET, name: str | Unset = UNSET, hidden: bool | Unset = UNSET, categorization: _t.PayeeCategorization | Unset = UNSET, default_category_id: str | None | Unset = UNSET) -> _t.SavePayeeResponse:
         """Update a payee"""
-        return cast('_t.SavePayeeResponse', self._runtime.call('update_payee', call_args({'plan_id': plan_id, 'payee_id': payee_id}, {'body': {'payee': _fields({'name': name})}})))
+        return cast('_t.SavePayeeResponse', self._runtime.call('update_payee', call_args({'plan_id': plan_id, 'payee_id': payee_id}, {'body': {'payee': _fields({'name': name, 'hidden': hidden, 'categorization': categorization, 'default_category_id': default_category_id})}})))
 
 class _PlansResource:
     """Operations under ``plans``."""

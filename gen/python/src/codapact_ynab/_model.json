@@ -1555,6 +1555,118 @@
       "bindings": [
         {
           "kind": "http",
+          "method": "DELETE",
+          "params": [
+            {
+              "explode": false,
+              "location": "path",
+              "param": "plan_id",
+              "wire_name": "plan_id"
+            },
+            {
+              "explode": false,
+              "location": "path",
+              "param": "payee_id",
+              "wire_name": "payee_id"
+            },
+            {
+              "location": "query",
+              "param": "replacement_payee_id",
+              "wire_name": "replacement_payee_id"
+            }
+          ],
+          "path": "/plans/{plan_id}/payees/{payee_id}",
+          "responses": [
+            {
+              "outcome": "result",
+              "status": "200"
+            },
+            {
+              "outcome": "bad_request",
+              "status": "400"
+            },
+            {
+              "outcome": "not_found",
+              "status": "404"
+            }
+          ]
+        }
+      ],
+      "docs": "Deletes a payee.  Its transactions, scheduled transactions, rename rules and locations move to the replacement payee, or, without one, are left with no payee and its rename rules and locations are deleted.  Transfer payees and the Starting Balance and balance adjustment payees cannot be deleted.",
+      "errors": [
+        {
+          "docs": "The replacement payee is not valid",
+          "name": "bad_request",
+          "type": {
+            "kind": "ref",
+            "name": "ErrorResponse"
+          }
+        },
+        {
+          "docs": "The payee was not found",
+          "name": "not_found",
+          "type": {
+            "kind": "ref",
+            "name": "ErrorResponse"
+          }
+        }
+      ],
+      "idempotent": true,
+      "kind": "mutation",
+      "name": "delete_payee",
+      "namespace": [
+        "payees"
+      ],
+      "params": [
+        {
+          "default": "last-used",
+          "docs": "The id of the plan. \"last-used\" can be used to specify the last used plan and \"default\" can be used if default plan selection is enabled (see: https://api.ynab.com/#oauth-default-plan).",
+          "name": "plan_id",
+          "required": false,
+          "type": {
+            "kind": "primitive",
+            "scalar": "string"
+          }
+        },
+        {
+          "docs": "The id of the payee",
+          "name": "payee_id",
+          "type": {
+            "kind": "primitive",
+            "scalar": "string"
+          }
+        },
+        {
+          "docs": "The id of the payee to move the deleted payee's transactions to.  It cannot be a transfer payee.",
+          "name": "replacement_payee_id",
+          "required": false,
+          "type": {
+            "format": "uuid",
+            "kind": "primitive",
+            "scalar": "string"
+          }
+        }
+      ],
+      "result": {
+        "kind": "ref",
+        "name": "SavePayeeResponse"
+      },
+      "summary": "Delete a payee",
+      "tags": [
+        "Payees"
+      ]
+    },
+    {
+      "auth": {
+        "alternatives": [
+          [
+            "bearer"
+          ]
+        ]
+      },
+      "bindings": [
+        {
+          "kind": "http",
           "method": "PATCH",
           "params": [
             {
@@ -7653,10 +7765,56 @@
             "kind": "primitive",
             "scalar": "boolean"
           }
+        },
+        {
+          "docs": "Whether or not the payee is hidden.  Hidden payees are not suggested when entering transactions.",
+          "name": "hidden",
+          "type": {
+            "kind": "primitive",
+            "scalar": "boolean"
+          }
+        },
+        {
+          "name": "categorization",
+          "type": {
+            "kind": "ref",
+            "name": "PayeeCategorization"
+          }
+        },
+        {
+          "docs": "The category new transactions for this payee are assigned, or null if they are not auto-categorized.  It can change without the payee being included in a delta request, for example when that category is hidden or deleted.",
+          "name": "default_category_id",
+          "type": {
+            "inner": {
+              "format": "uuid",
+              "kind": "primitive",
+              "scalar": "string"
+            },
+            "kind": "nullable"
+          }
         }
       ],
       "kind": "record",
       "name": "Payee"
+    },
+    {
+      "docs": "How new transactions for this payee are categorized.  \"history\" uses the category from the payee's recent transactions, \"fixed\" always uses the category chosen for the payee, and \"none\" leaves them uncategorized.",
+      "kind": "enum",
+      "name": "PayeeCategorization",
+      "values": [
+        {
+          "name": "history",
+          "value": "history"
+        },
+        {
+          "name": "fixed",
+          "value": "fixed"
+        },
+        {
+          "name": "none",
+          "value": "none"
+        }
+      ]
     },
     {
       "fields": [
@@ -8258,7 +8416,7 @@
     {
       "fields": [
         {
-          "docs": "The name of the payee.",
+          "docs": "The name of the payee.  It must not match another payee's name, ignoring case, or start with \"Transfer : \", \"Starting Balance\", \"Manual Balance Adjustment\" or \"Reconciliation Balance Adjustment\".",
           "name": "name",
           "type": {
             "constraints": {
@@ -8619,7 +8777,7 @@
     {
       "fields": [
         {
-          "docs": "The name of the payee.",
+          "docs": "The name of the payee.  It must not match another payee's name, ignoring case, or start with \"Transfer : \", \"Starting Balance\", \"Manual Balance Adjustment\" or \"Reconciliation Balance Adjustment\". Transfer payees cannot be renamed.",
           "name": "name",
           "required": false,
           "type": {
@@ -8628,6 +8786,36 @@
             },
             "kind": "primitive",
             "scalar": "string"
+          }
+        },
+        {
+          "docs": "Whether or not the payee is hidden.  Transfer payees cannot be hidden.",
+          "name": "hidden",
+          "required": false,
+          "type": {
+            "kind": "primitive",
+            "scalar": "boolean"
+          }
+        },
+        {
+          "name": "categorization",
+          "required": false,
+          "type": {
+            "kind": "ref",
+            "name": "PayeeCategorization"
+          }
+        },
+        {
+          "docs": "The category to always use.  Only used when categorization is \"fixed\", and required then unless the payee already has one.  It must be Ready to Assign or a visible category that is not a credit card payment category.",
+          "name": "default_category_id",
+          "required": false,
+          "type": {
+            "inner": {
+              "format": "uuid",
+              "kind": "primitive",
+              "scalar": "string"
+            },
+            "kind": "nullable"
           }
         }
       ],
@@ -11300,5 +11488,5 @@
       "name": "UserResponseData"
     }
   ],
-  "version": "1.91.0"
+  "version": "1.95.0"
 }
