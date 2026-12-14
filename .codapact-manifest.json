@@ -1,13 +1,13 @@
 {
   "config_sha256": "df6c521db0fbbb97edbf0d350e1b42927d193542e59976e084c05a48b86b3167",
   "files": {
-    "README.md": "c04cd6aaec06ef78ae1e2b1d07d86c632d125501b21ce8c47340aa293216af0e"
+    "README.md": "1ccfcda062571e3814389d9278f11a0cb6c6fbefa8c4d2369a281c392b6653f1"
   },
-  "generated_at": "2026-12-12T15:20:31Z",
+  "generated_at": "2026-12-14T02:15:56Z",
   "generator": "codapact/0.22.3",
   "source": {
     "location": "openapi.yaml",
-    "sha256": "eb761879d54eb47b592bd5f4d52b6d00c64b6578996e53e1ec115765183d9e92",
+    "sha256": "465cd847bc0d7b5c6f6ee29d25ea4fcc6068e3c5985bdb4f072d6e45e6432b03",
     "type": "openapi",
     "upstream": "https://api.ynab.com/papi/open_api_spec.yaml"
   },

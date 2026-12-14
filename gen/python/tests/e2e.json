@@ -314,6 +314,20 @@
       "auth": [
         "bearer"
       ],
+      "method": "DELETE",
+      "name": "payees delete",
+      "path": "/plans/[^/]+/payees/[^/]+$",
+      "run": [
+        "payees",
+        "delete",
+        "sample",
+        "--yes"
+      ]
+    },
+    {
+      "auth": [
+        "bearer"
+      ],
       "method": "PATCH",
       "name": "payees update",
       "path": "/plans/[^/]+/payees/[^/]+$",
@@ -684,6 +698,10 @@
     [
       "payees",
       "get"
+    ],
+    [
+      "payees",
+      "delete"
     ],
     [
       "payees",

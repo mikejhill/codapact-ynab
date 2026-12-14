@@ -17,7 +17,7 @@ from codapact.runtime.cli import (
 from .client import Client
 from .client import _model as _api_model
 
-RUNTIME = CliRuntime(program='codapact-ynab', env_prefix='YNAB', version='0.1.0', distribution='codapact-ynab', api_name='YNAB API Endpoints', api_version='1.91.0', model=_api_model, auth_plugin='', auth_config={'bearer': {'docs': 'Create a personal access token in YNAB under Account Settings > Developer Settings (https://app.ynab.com/settings/developer). It grants full access to your budgets.', 'check': 'get_user', 'labels': {'secret': 'Personal Access Token'}}}, previous_programs=('ynab',), skill='codapact_ynab')
+RUNTIME = CliRuntime(program='codapact-ynab', env_prefix='YNAB', version='0.1.0', distribution='codapact-ynab', api_name='YNAB API Endpoints', api_version='1.95.0', model=_api_model, auth_plugin='', auth_config={'bearer': {'docs': 'Create a personal access token in YNAB under Account Settings > Developer Settings (https://app.ynab.com/settings/developer). It grants full access to your budgets.', 'check': 'get_user', 'labels': {'secret': 'Personal Access Token'}}}, previous_programs=('ynab',), skill='codapact_ynab')
 RAW = argparse.RawDescriptionHelpFormatter
 
 
@@ -151,9 +151,16 @@ def _run_payees_get(client: Client, args: argparse.Namespace) -> Any:
     return client.payees.get(**kwargs)
 
 
+def _run_payees_delete(client: Client, args: argparse.Namespace) -> Any:
+    RUNTIME.require(args, 'p_payee_id', 'PAYEE_ID (or --payee-id)')
+    kwargs = compact({'plan_id': args.p_plan_id, 'payee_id': getattr(args, 'p_payee_id', None), 'replacement_payee_id': args.p_replacement_payee_id})
+    RUNTIME.confirm(args, 'payees delete')
+    return client.payees.delete(**kwargs)
+
+
 def _run_payees_update(client: Client, args: argparse.Namespace) -> Any:
     RUNTIME.require(args, 'p_payee_id', 'PAYEE_ID (or --payee-id)')
-    kwargs = compact({'plan_id': args.p_plan_id, 'payee_id': getattr(args, 'p_payee_id', None), 'name': args.p_name})
+    kwargs = compact({'plan_id': args.p_plan_id, 'payee_id': getattr(args, 'p_payee_id', None), 'name': args.p_name, 'hidden': args.p_hidden, 'categorization': args.p_categorization, 'default_category_id': args.p_default_category_id})
     return client.payees.update(**kwargs)
 
 
@@ -397,7 +404,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument('--plan-id', dest='p_plan_id', metavar='PLAN_ID', help='The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled (see: https://api.ynab.com/#oauth-default-plan). (default: last-used)')
     c.add_argument('--payee-id', dest='p_payee_id', default=argparse.SUPPRESS, metavar='PAYEE_ID', help='same as PAYEE_ID')
     c.set_defaults(handler=_run_payee_locations_list_by_payee, flags={'plan_id': '--plan-id', 'payee_id': '--payee-id'}, meta={'read_only': True, 'destructive': False, 'paginated': False, 'deprecated': False, 'operation': 'get_payee_locations_by_payee'})
-    g_payees = commands.add_parser('payees', help='create, get, list, update', description="Run 'codapact-ynab payees COMMAND --help' for a command's options and examples.")
+    g_payees = commands.add_parser('payees', help='create, delete, get, … (5 commands)', description="Run 'codapact-ynab payees COMMAND --help' for a command's options and examples.")
     g_payees_commands = g_payees.add_subparsers(dest="g_payees", metavar="COMMAND", required=True)
     c = g_payees_commands.add_parser('list', parents=[common], help='Get all payees', description='Returns all payees', usage='%(prog)s [options]', epilog=RUNTIME.command_epilog(['codapact-ynab payees list']), formatter_class=RAW)
     c.add_argument('--plan-id', dest='p_plan_id', metavar='PLAN_ID', help='The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled (see: https://api.ynab.com/#oauth-default-plan). (default: last-used)')
@@ -405,19 +412,29 @@ def build_parser() -> argparse.ArgumentParser:
     c.set_defaults(handler=_run_payees_list, flags={'plan_id': '--plan-id', 'last_knowledge_of_server': '--last-knowledge-of-server'}, meta={'read_only': True, 'destructive': False, 'paginated': False, 'deprecated': False, 'operation': 'get_payees'})
     c = g_payees_commands.add_parser('create', parents=[common], help='Create a payee', description='Creates a new payee', usage='%(prog)s --name NAME [options]', epilog=RUNTIME.command_epilog(['codapact-ynab payees create --name NAME', 'codapact-ynab payees create --name NAME --dry-run']), formatter_class=RAW)
     c.add_argument('--plan-id', dest='p_plan_id', metavar='PLAN_ID', help='The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled (see: https://api.ynab.com/#oauth-default-plan). (default: last-used)')
-    c.add_argument('--name', dest='p_name', metavar='NAME', required=True, help='The name of the payee.')
+    c.add_argument('--name', dest='p_name', metavar='NAME', required=True, help='The name of the payee.  It must not match another payee\'s name, ignoring case, or start with "Transfer : ", "Starting Balance", "Manual Balance Adjustment" or "Reconciliation Balance Adjustment".')
     c.set_defaults(handler=_run_payees_create, flags={'plan_id': '--plan-id', 'body.payee.name': '--name'}, meta={'read_only': False, 'destructive': False, 'paginated': False, 'deprecated': False, 'operation': 'create_payee'})
     c = g_payees_commands.add_parser('get', parents=[common], help='Get a payee', description='Returns a single payee', usage='%(prog)s PAYEE_ID [options]', epilog=RUNTIME.command_epilog(['codapact-ynab payees get PAYEE_ID']), formatter_class=RAW)
     c.add_argument('p_payee_id', metavar='PAYEE_ID', nargs='?', default=argparse.SUPPRESS, help='The id of the payee')
     c.add_argument('--plan-id', dest='p_plan_id', metavar='PLAN_ID', help='The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled (see: https://api.ynab.com/#oauth-default-plan). (default: last-used)')
     c.add_argument('--payee-id', dest='p_payee_id', default=argparse.SUPPRESS, metavar='PAYEE_ID', help='same as PAYEE_ID')
     c.set_defaults(handler=_run_payees_get, flags={'plan_id': '--plan-id', 'payee_id': '--payee-id'}, meta={'read_only': True, 'destructive': False, 'paginated': False, 'deprecated': False, 'operation': 'get_payee_by_id'})
+    c = g_payees_commands.add_parser('delete', parents=[common], help='Delete a payee', description='Deletes a payee. Its transactions, scheduled transactions, rename rules and\nlocations move to the replacement payee, or, without one, are left with no\npayee and its rename rules and locations are deleted. Transfer payees and the\nStarting Balance and balance adjustment payees cannot be deleted.', usage='%(prog)s PAYEE_ID [options]', epilog=RUNTIME.command_epilog(['codapact-ynab payees delete PAYEE_ID --dry-run', 'codapact-ynab payees delete PAYEE_ID --yes']), formatter_class=RAW)
+    c.add_argument('p_payee_id', metavar='PAYEE_ID', nargs='?', default=argparse.SUPPRESS, help='The id of the payee')
+    c.add_argument('--plan-id', dest='p_plan_id', metavar='PLAN_ID', help='The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled (see: https://api.ynab.com/#oauth-default-plan). (default: last-used)')
+    c.add_argument('--payee-id', dest='p_payee_id', default=argparse.SUPPRESS, metavar='PAYEE_ID', help='same as PAYEE_ID')
+    c.add_argument('--replacement-payee-id', dest='p_replacement_payee_id', metavar='REPLACEMENT_PAYEE_ID', help="The id of the payee to move the deleted payee's transactions to.  It cannot be a transfer payee.")
+    RUNTIME.add_confirm_option(c)
+    c.set_defaults(handler=_run_payees_delete, flags={'plan_id': '--plan-id', 'payee_id': '--payee-id', 'replacement_payee_id': '--replacement-payee-id'}, meta={'read_only': False, 'destructive': True, 'paginated': False, 'deprecated': False, 'operation': 'delete_payee'})
     c = g_payees_commands.add_parser('update', parents=[common], help='Update a payee', description='Update a payee', usage='%(prog)s PAYEE_ID [options]', epilog=RUNTIME.command_epilog(['codapact-ynab payees update PAYEE_ID --name NAME', 'codapact-ynab payees update PAYEE_ID --name NAME --dry-run']), formatter_class=RAW)
     c.add_argument('p_payee_id', metavar='PAYEE_ID', nargs='?', default=argparse.SUPPRESS, help='The id of the payee')
     c.add_argument('--plan-id', dest='p_plan_id', metavar='PLAN_ID', help='The id of the plan. "last-used" can be used to specify the last used plan and "default" can be used if default plan selection is enabled (see: https://api.ynab.com/#oauth-default-plan). (default: last-used)')
     c.add_argument('--payee-id', dest='p_payee_id', default=argparse.SUPPRESS, metavar='PAYEE_ID', help='same as PAYEE_ID')
-    c.add_argument('--name', dest='p_name', metavar='NAME', help='The name of the payee.')
-    c.set_defaults(handler=_run_payees_update, flags={'plan_id': '--plan-id', 'payee_id': '--payee-id', 'body.payee.name': '--name'}, meta={'read_only': False, 'destructive': False, 'paginated': False, 'deprecated': False, 'operation': 'update_payee', 'requires_one_of': [['--name']]})
+    c.add_argument('--name', dest='p_name', metavar='NAME', help='The name of the payee.  It must not match another payee\'s name, ignoring case, or start with "Transfer : ", "Starting Balance", "Manual Balance Adjustment" or "Reconciliation Balance Adjustment". Transfer payees cannot be renamed.')
+    c.add_argument('--hidden', dest='p_hidden', action=argparse.BooleanOptionalAction, help='Whether or not the payee is hidden.  Transfer payees cannot be hidden.')
+    c.add_argument('--categorization', dest='p_categorization', choices=['history', 'fixed', 'none'])
+    c.add_argument('--default-category-id', dest='p_default_category_id', metavar='DEFAULT_CATEGORY_ID', help='The category to always use.  Only used when categorization is "fixed", and required then unless the payee already has one.  It must be Ready to Assign or a visible category that is not a credit card payment category.')
+    c.set_defaults(handler=_run_payees_update, flags={'plan_id': '--plan-id', 'payee_id': '--payee-id', 'body.payee.name': '--name', 'body.payee.hidden': '--hidden', 'body.payee.categorization': '--categorization', 'body.payee.default_category_id': '--default-category-id'}, meta={'read_only': False, 'destructive': False, 'paginated': False, 'deprecated': False, 'operation': 'update_payee', 'requires_one_of': [['--name', '--hidden', '--categorization', '--default-category-id']]})
     g_plans = commands.add_parser('plans', help='get, get-settings, list', description="Run 'codapact-ynab plans COMMAND --help' for a command's options and examples.")
     g_plans_commands = g_plans.add_subparsers(dest="g_plans", metavar="COMMAND", required=True)
     c = g_plans_commands.add_parser('list', parents=[common], help='Get all plans', description='Returns plans list with summary information', usage='%(prog)s [options]', epilog=RUNTIME.command_epilog(['codapact-ynab plans list']), formatter_class=RAW)
