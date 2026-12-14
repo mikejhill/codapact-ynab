@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/mikejhill/codapact-ynab/compare/v0.7.0...v0.8.0) (2026-12-14)
+
+
+### Features
+
+* sync the YNAB contract to 1.95.0 ([#23](https://github.com/mikejhill/codapact-ynab/issues/23)) ([9469807](https://github.com/mikejhill/codapact-ynab/commit/94698072ee393170cebff0bdd26137a21e6eba15))
+
+
+### Bug Fixes
+
+* **release:** let the release App start release runs ([#25](https://github.com/mikejhill/codapact-ynab/issues/25)) ([d2fd8ac](https://github.com/mikejhill/codapact-ynab/commit/d2fd8ac415e78ae1eb3a33c553e2dc6c7ba0bd27))
+
 ## [0.7.0](https://github.com/mikejhill/codapact-ynab/compare/v0.6.0...v0.7.0) (2026-12-12)
 
 
