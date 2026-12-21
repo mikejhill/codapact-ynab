@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/mikejhill/codapact-ynab/compare/v0.8.0...v0.8.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* build source archives in the pax format ([#31](https://github.com/mikejhill/codapact-ynab/issues/31)) ([c8bb15d](https://github.com/mikejhill/codapact-ynab/commit/c8bb15dbfac5e617b826d7b381880193f0276053))
+
 ## [0.8.0](https://github.com/mikejhill/codapact-ynab/compare/v0.7.0...v0.8.0) (2026-12-14)
 
 
