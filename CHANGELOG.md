@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/mikejhill/codapact-ynab/compare/v0.8.1...v0.9.0) (2026-12-22)
+
+
+### Features
+
+* serve the CLI as a local MCP server ([#33](https://github.com/mikejhill/codapact-ynab/issues/33)) ([daeaf83](https://github.com/mikejhill/codapact-ynab/commit/daeaf83c78b91cf0b844a9995182db907f510cdd))
+
 ## [0.8.1](https://github.com/mikejhill/codapact-ynab/compare/v0.8.0...v0.8.1) (2026-12-21)
 
 
