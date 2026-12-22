@@ -1,21 +1,21 @@
 {
-  "config_sha256": "df6c521db0fbbb97edbf0d350e1b42927d193542e59976e084c05a48b86b3167",
+  "config_sha256": "ceceb756b782f930a1bfef72e414aea88b8d6f7442ec2f38cd2f9ab30a0cc4fe",
   "files": {
-    "README.md": "2e7908de218e9140f6a2929dd2a823b8d50824387f61ad0bae773b2032e10919",
-    "pyproject.toml": "56973c96cffeb6789f5391e5465da77ef1bdbf2c526d79c7494cb4d5e149d021",
+    "README.md": "ee3b5076422abf35e36a23d2e665113cec07a5f769f106f21000e618d4ae8aac",
+    "pyproject.toml": "63d2cbc09e4fd5a0c3f17b7c21014d9071becaf4eba9f35054685f8bafd93a73",
     "src/codapact_ynab/__init__.py": "eceee2dc4cdfde74cdb25bcab3e065f34d17fd6649c27da01610e0dbd291208c",
     "src/codapact_ynab/__main__.py": "c66f72e21443a96f151e35aebc1c0711090aaf3eff12540bb4e3f67c2f06bc1c",
     "src/codapact_ynab/_model.json": "46cd36fdf8ac667cd8ecd5f8b609a8f7cba3c6e44d59e638656807ddafbfb03b",
-    "src/codapact_ynab/cli.py": "0723421c0dd7df033e9a3e47c3a6a26091e28ce2ab8456caca23e22de3a71812",
-    "src/codapact_ynab/client.py": "d12d109534a98e37d9b40ebea88d0b517e5875981c40ce7c605de2d70b62cf93",
+    "src/codapact_ynab/cli.py": "af23900db0e9472242013df3d30b17b02f1e2d49cb6b3f9874745f09472d2f28",
+    "src/codapact_ynab/client.py": "18a94eedd455a0b27a360949952e6971296f85302f03885a0c1a16f74eff9559",
     "src/codapact_ynab/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src/codapact_ynab/skill/SKILL.md": "e337b28315477630cb340c8c1454a86e13c8cf9b9987182b8c1354f1ad124ab4",
     "src/codapact_ynab/types.py": "40aab5a0cc8380902cd6cb9720f8445cab3810d3d1063d082363e94f32072377",
     "tests/e2e.json": "aa6580603531a0dbf436035aec5517ed8decadc82f586915450d42b92b418753",
     "tests/test_e2e.py": "019874e6b6f1baa8874322a19910e7537beb98e76fed8ee8f8a9354ee274151f"
   },
-  "generated_at": "2026-12-14T02:15:56Z",
-  "generator": "codapact/0.22.3",
+  "generated_at": "2026-12-22T06:01:47Z",
+  "generator": "codapact/0.25.0",
   "source": {
     "location": "openapi.yaml",
     "sha256": "465cd847bc0d7b5c6f6ee29d25ea4fcc6068e3c5985bdb4f072d6e45e6432b03",

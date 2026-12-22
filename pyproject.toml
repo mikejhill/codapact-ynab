@@ -9,7 +9,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Mike Hill" }]
 requires-python = ">=3.13"
-dependencies = ["codapact[keyring]>=0.22.3,<0.23"]
+dependencies = ["codapact[keyring]>=0.25.0,<0.26"]
 keywords = ["ynab", "budget", "cli", "api-client", "codapact"]
 classifiers = [
     "Environment :: Console",
@@ -19,6 +19,9 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Typing :: Typed",
 ]
+
+[project.optional-dependencies]
+mcp = ["codapact[mcp]"]   # codapact-ynab mcp serve
 
 [project.scripts]
 codapact-ynab = "codapact_ynab.cli:main"
@@ -30,7 +33,7 @@ Issues = "https://github.com/mikejhill/codapact-ynab/issues"
 Generator = "https://github.com/mikejhill/codapact"
 
 [dependency-groups]
-dev = ["codapact[keyring]==0.22.3", "pytest>=8"]
+dev = ["codapact[keyring,mcp]==0.25.0", "pytest>=8"]
 
 [tool.uv.build-backend]
 module-name = "codapact_ynab"
