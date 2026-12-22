@@ -18,6 +18,10 @@ cli:
         (https://app.ynab.com/settings/developer). It grants full access to your budgets.
       check: get_user   # doctor's signed-in call (login: bearer row)
       labels: {secret: Personal Access Token}   # auth login prompt
+  mcp:   # codapact-ynab mcp serve; read-only unless started with --access
+    instructions: >-
+      Amounts are in milliunits: 1000 is 1.00 in the plan's currency, and money that leaves
+      an account is negative. plan_id defaults to the plan used last.
   skill:   # agent skill shipped in the package: codapact-ynab skill install --dir DIR
     api_name: YNAB
     description: >-
