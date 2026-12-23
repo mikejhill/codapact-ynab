@@ -147,7 +147,7 @@ mcp = [
 
 [[package]]
 name = "codapact-ynab"
-version = "0.9.0"
+version = "0.9.1"
 source = { editable = "." }
 dependencies = [
     { name = "codapact", extra = ["keyring"] },
