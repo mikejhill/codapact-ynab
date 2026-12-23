@@ -1,8 +1,8 @@
 {
   "config_sha256": "ceceb756b782f930a1bfef72e414aea88b8d6f7442ec2f38cd2f9ab30a0cc4fe",
   "files": {
-    "README.md": "ee3b5076422abf35e36a23d2e665113cec07a5f769f106f21000e618d4ae8aac",
-    "pyproject.toml": "63d2cbc09e4fd5a0c3f17b7c21014d9071becaf4eba9f35054685f8bafd93a73",
+    "README.md": "ae11ea6d055bb0adde46af539b2909df103e073bf6463f9fe5ee31401844562d",
+    "pyproject.toml": "ece71c42b2000c68ae96de4fe96b3de5de07f84d876ba23f09a2971647e8b81e",
     "src/codapact_ynab/__init__.py": "eceee2dc4cdfde74cdb25bcab3e065f34d17fd6649c27da01610e0dbd291208c",
     "src/codapact_ynab/__main__.py": "c66f72e21443a96f151e35aebc1c0711090aaf3eff12540bb4e3f67c2f06bc1c",
     "src/codapact_ynab/_model.json": "46cd36fdf8ac667cd8ecd5f8b609a8f7cba3c6e44d59e638656807ddafbfb03b",
@@ -14,8 +14,8 @@
     "tests/e2e.json": "aa6580603531a0dbf436035aec5517ed8decadc82f586915450d42b92b418753",
     "tests/test_e2e.py": "019874e6b6f1baa8874322a19910e7537beb98e76fed8ee8f8a9354ee274151f"
   },
-  "generated_at": "2026-12-22T06:01:47Z",
-  "generator": "codapact/0.25.0",
+  "generated_at": "2026-12-23T02:24:30Z",
+  "generator": "codapact/0.25.1",
   "source": {
     "location": "openapi.yaml",
     "sha256": "465cd847bc0d7b5c6f6ee29d25ea4fcc6068e3c5985bdb4f072d6e45e6432b03",
