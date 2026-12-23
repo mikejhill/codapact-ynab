@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/mikejhill/codapact-ynab/compare/v0.9.0...v0.9.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* pick keys from the right record ([#35](https://github.com/mikejhill/codapact-ynab/issues/35)) ([af6873c](https://github.com/mikejhill/codapact-ynab/commit/af6873cbcec05d27c7eae9a8cb46564082c9d222))
+
 ## [0.9.0](https://github.com/mikejhill/codapact-ynab/compare/v0.8.1...v0.9.0) (2026-12-22)
 
 
