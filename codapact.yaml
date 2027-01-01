@@ -36,7 +36,7 @@ readme:
   examples:
     - plans list
     - accounts list -o table
-    - "transactions list --since-date 2026-01-01 --query 'data.transactions[].payee_name'"
+    - "transactions list --since-date 2026-01-01 --extract 'data.transactions[].payee_name'"
     - "--read-only months get current -o yaml"
   sections:
     - title: Notes
